@@ -1,0 +1,45 @@
+name: Check
+
+# On every pull request (and on main): the app builds on a current Arch with the dependencies its PKGBUILD lists,
+# its translations cover every string, and it starts without a window (a QML file that does not load fails here,
+# not in the package build).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git python
+
+      - uses: actions/checkout@v7
+
+      - name: Dependencies (from the PKGBUILD)
+        run: |
+          source packaging/PKGBUILD
+          pacman -S --noconfirm --needed "${depends[@]}" "${makedepends[@]}"
+
+      - name: Build
+        run: |
+          qmake6
+          make -j"$(nproc)"
+
+      - name: Translations
+        run: python3 scripts/check-i18n.py
+
+      - name: Starts
+        run: |
+          app="${GITHUB_REPOSITORY##*/}"
+          export HOME="$(mktemp -d)" QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1
+          rc=0
+          dbus-run-session -- timeout 10 "./$app" > start.log 2>&1 || rc=$?
+          cat start.log
+          # Still running after 10 s (timeout's 124) and no QML error on the way
+          if [ "$rc" -ne 124 ]; then echo "::error::$app exited ($rc) instead of staying open"; exit 1; fi
+          if grep -E "qrc:/.*(rror|is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)" start.log; then
+            echo "::error::QML errors while starting"; exit 1
+          fi
