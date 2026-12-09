@@ -8,7 +8,6 @@ Item {
     property alias text: field.text
     property string placeholder: ""
     property bool busy: false
-    readonly property bool focused: field.activeFocus
     signal accepted()
     signal downPressed()
 
