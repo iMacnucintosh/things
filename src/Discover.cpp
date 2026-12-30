@@ -200,9 +200,9 @@ void Discover::collectionDone(const QString &id, const QVariantList &items, bool
                         s.toMap().value(QStringLiteral("items")));
     QVariantList sections;
     for (const auto &c : collections()) {
-        const QVariant items = m_fresh.contains(c.first) ? m_fresh.value(c.first) : previous.value(c.first);
-        if (!items.toList().isEmpty())
-            sections.append(QVariantMap{{QStringLiteral("id"), c.first}, {QStringLiteral("items"), items}});
+        const QVariant row = m_fresh.contains(c.first) ? m_fresh.value(c.first) : previous.value(c.first);
+        if (!row.toList().isEmpty())
+            sections.append(QVariantMap{{QStringLiteral("id"), c.first}, {QStringLiteral("items"), row}});
     }
     m_sections = sections;
     m_fetchedAt = QDateTime::currentDateTime();

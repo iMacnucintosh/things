@@ -85,8 +85,8 @@ QVector<QVariantMap> HubCatalog::parseIndex(const QByteArray &json, QString *err
             *error = QObject::tr("The hub index is from a version this version of Things does not understand.");
         return out;
     }
-    for (const QJsonValue &v : root.value(QLatin1String("items")).toArray()) {
-        const QJsonObject o = v.toObject();
+    for (const QJsonValue &entry : root.value(QLatin1String("items")).toArray()) {
+        const QJsonObject o = entry.toObject();
         const QString kind = str(o, "kind", 16);
         const QString id = str(o, "id", 64);
         const QString version = str(o, "version", 32);
